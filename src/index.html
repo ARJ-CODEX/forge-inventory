@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>FORGE Inventory</title><link rel="icon" href="../assets/icon-64.png"><link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="topbar"><button id="menuBtn" class="icon-btn" aria-label="Open menu" aria-expanded="false" title="Menu">☰</button>
+<img class="brand-icon" src="../assets/icon-64.png" alt="">
+<div class="brand-text"><h1>FORGE Inventory</h1><p>Offline stock control with movements, low-stock alerts, and CSV/JSON exchange</p></div></header>
+<div id="backdrop" class="backdrop" hidden></div>
+<aside id="drawer" class="drawer" aria-label="Menu">
+<div class="drawer-head"><img class="brand-icon" src="../assets/icon-64.png" alt=""><strong>FORGE Inventory</strong>
+<button id="drawerClose" class="icon-btn" aria-label="Close menu">✕</button></div>
+<nav class="drawer-nav"><button data-view="main" class="nav-item is-active">Inventory</button><button data-view="guide" class="nav-item">Guide</button></nav>
+<div class="arj-menu-foot"><nav class="arj-links" aria-label="A.R.J links"><a href="https://github.com/ARJ-CODEX" target="_blank" rel="noopener noreferrer" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><a href="https://arj-apps.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="A.R.J apps" title="A.R.J apps"><img src="../assets/arj-home.webp" alt=""></a><a href="https://arj-donate.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Support A.R.J" title="Support A.R.J"><img src="../assets/arj-donate.webp" alt=""></a></nav><p class="arj-copy">© A.R.J</p></div></aside>
+<main id="main">
+<section id="view-main" class="view is-active" aria-label="Inventory">
+
+<div class="toolbar"><label class="grow">Search<input id="search" type="search" placeholder="SKU, name, category, location…"></label>
+<label>Category<select id="catFilter"><option value="">All categories</option></select></label>
+<label>Sort<select id="sortSel"><option value="name">Name</option><option value="qty">Quantity</option>
+<option value="value">Stock value</option><option value="sku">SKU</option></select></label>
+<label class="check"><input id="lowOnly" type="checkbox"> Low stock only</label>
+<button id="newBtn" class="btn">New item</button></div>
+<div id="summary" class="banner ok" role="status"></div>
+<div class="toolbar"><button id="exportJson" class="btn btn-ghost">Export JSON</button>
+<button id="importJson" class="btn btn-ghost">Import JSON…</button>
+<button id="exportCsv" class="btn btn-ghost">Export CSV</button>
+<button id="importCsv" class="btn btn-ghost">Import CSV…</button>
+<span id="stats" class="muted grow" role="status"></span></div>
+<div class="panel"><h3>Stock</h3><div class="table-wrap"><table><thead><tr>
+<th>SKU</th><th>Name</th><th>Category</th><th>Location</th><th>Qty</th><th>Reorder at</th><th>Unit price</th><th>Value</th><th></th>
+</tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="form-row"><div class="col-wide"><div class="panel"><h3 id="formTitle">Item</h3>
+<div class="form-row"><label>SKU<input id="fSku" maxlength="80"></label>
+<label class="grow">Name<input id="fName" maxlength="200"></label></div>
+<div class="form-row"><label>Category<input id="fCategory" maxlength="80"></label>
+<label>Location<input id="fLocation" maxlength="120"></label>
+<label>Unit<input id="fUnit" maxlength="30" value="pcs"></label></div>
+<div class="form-row"><label>Quantity<input id="fQty" type="number" min="0" step="1"></label>
+<label>Reorder at<input id="fReorder" type="number" min="0" step="1"></label>
+<label>Unit price<input id="fPrice" inputmode="decimal" placeholder="0.00"></label></div>
+<div class="toolbar mt10"><button id="saveBtn" class="btn">Save item</button>
+<button id="deleteBtn" class="btn btn-danger">Delete</button></div>
+<p id="formMsg" class="muted" role="status"></p></div></div>
+<div class="col-narrow"><div class="panel"><h3>Stock movement</h3>
+<p class="muted small">Applies to the selected item. Negative takes stock out; stock can never go below zero.</p>
+<label>Change (+ in / − out)<input id="moveDelta" type="number" step="1" placeholder="e.g. 20 or -3"></label>
+<label class="mt8">Reason<input id="moveReason" maxlength="200" placeholder="Delivery, sale, damage…"></label>
+<div class="toolbar mt10"><button id="moveBtn" class="btn">Apply movement</button>
+<button id="undoMoveBtn" class="btn btn-ghost">Undo last movement</button></div>
+<p id="moveMsg" class="muted" role="status"></p>
+<h3>Recent movements</h3><div id="moves"></div></div></div></div>
+
+</section>
+<section id="view-guide" class="view guide" aria-label="Guide"><h2>Guide</h2><p>Add items with SKU, category, location, quantity, reorder level, and unit price. Duplicate SKUs are refused. The summary always shows units, total stock value, low items, and out-of-stock items.</p><p>Use <strong>Stock movement</strong> for deliveries and sales: positive adds, negative removes, and stock can never go below zero. Every movement is logged and the last one can be undone.</p><p>Everything autosaves on this device. Export CSV for spreadsheets (quoted fields and formula-like cells are handled safely) or JSON for a full backup including movement history. Imports are validated and only replace your inventory after confirmation.</p></section>
+</main>
+<footer class="arj-footer"><nav class="arj-links" aria-label="A.R.J links"><a href="https://github.com/ARJ-CODEX" target="_blank" rel="noopener noreferrer" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><a href="https://arj-apps.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="A.R.J apps" title="A.R.J apps"><img src="../assets/arj-home.webp" alt=""></a><a href="https://arj-donate.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Support A.R.J" title="Support A.R.J"><img src="../assets/arj-donate.webp" alt=""></a></nav><p class="arj-copy">© A.R.J</p></footer>
+<script src="core.js"></script><script src="renderer.js"></script>
+</body></html>
